@@ -11,6 +11,7 @@ from html import escape
 
 from .chart import ICONS
 from .core import UiState
+from .i18n import html_lang, t
 
 
 def _icon(name: str) -> str:
@@ -43,44 +44,45 @@ def render(state: UiState) -> str:
         head = "IQOS Bar"
 
     if state.today is not None:
-        today = f'Today: {state.today} sticks'
+        today = t("today_sticks", count=state.today)
     elif has_device:
-        today = 'Today: <span class="soft">collecting data…</span>'
+        today = t("today_collecting")
     else:
-        today = 'No device yet'
+        today = t("no_device")
 
     rows = [f'<div class="row head">{head}</div>']
     rows.append(f'<div class="row strong">{_icon("today")}<span>{today}</span></div>')
 
     if has_device:
         rows.append(
-            f'<div class="row"><span class="muted">Last 7d</span>'
+            f'<div class="row"><span class="muted">{t("last_days", days=7)}</span>'
             f'<span class="bars">{_bars(state.series)}</span></div>'
         )
 
     rows.append('<div class="sep"></div>')
 
     if state.connected:
-        battery = (f"Battery: {state.battery_percent}%"
-                   if state.battery_percent is not None else "Battery: —")
+        battery = (t("battery_value", value=state.battery_percent)
+                   if state.battery_percent is not None else f'{t("battery")}: —')
         rows.append(f'<div class="row">{_icon("battery")}<span>{battery}</span></div>')
     else:
         rows.append(f'<div class="row">{_icon("battery")}'
-                    f'<span class="muted">Plug in over USB to read battery</span></div>')
+                    f'<span class="muted">{t("plug_usb")}</span></div>')
 
     if state.sticks is not None:
         rows.append(
-            f'<div class="row indent"><span class="muted">Lifetime: '
-            f'{_fmt(state.sticks)} sticks, {_fmt(state.puffs)} puffs</span></div>'
+            f'<div class="row indent"><span class="muted">'
+            f'{t("lifetime_sticks_puffs", sticks=_fmt(state.sticks), puffs=_fmt(state.puffs))}'
+            f'</span></div>'
         )
 
     rows.append('<div class="sep"></div>')
-    rows.append('<button class="row act" data-a="chart">Open chart…</button>')
-    rows.append('<button class="row act" data-a="refresh">Refresh now</button>')
-    rows.append('<button class="row act" data-a="quit">Quit</button>')
+    rows.append(f'<button class="row act" data-a="chart">{t("open_chart")}</button>')
+    rows.append(f'<button class="row act" data-a="refresh">{t("refresh")}</button>')
+    rows.append(f'<button class="row act" data-a="quit">{t("quit")}</button>')
 
     return f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"/>
+<html lang="{html_lang()}"><head><meta charset="utf-8"/>
 <style>
   :root {{
     --ink:#1d1d22; --muted:#5f5f69; --soft:#8c8c96;
