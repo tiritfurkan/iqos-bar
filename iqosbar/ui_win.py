@@ -15,6 +15,7 @@ from pystray import Menu, MenuItem
 from . import chart
 from . import icon as iconmod
 from .core import Poller
+from .i18n import t
 
 REFRESH_SECONDS = 20
 
@@ -35,9 +36,9 @@ class TrayApp:
                 MenuItem(lambda i: self._line("battery_line"), None, enabled=False),
                 MenuItem(lambda i: self._line("total_line"), None, enabled=False),
                 Menu.SEPARATOR,
-                MenuItem("Open chart…", lambda i: chart.open_chart()),
-                MenuItem("Refresh now", lambda i: self._refresh()),
-                MenuItem("Quit", lambda i: self._quit()),
+                MenuItem(t("open_chart"), lambda i: chart.open_chart()),
+                MenuItem(t("refresh"), lambda i: self._refresh()),
+                MenuItem(t("quit"), lambda i: self._quit()),
             ),
         )
 

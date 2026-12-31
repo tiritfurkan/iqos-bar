@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from . import history
+from .i18n import html_lang, t
 
 CHART_FILE = history.HISTORY_DIR / "chart.html"
 
@@ -37,7 +38,7 @@ def _icon(name: str) -> str:
 
 def _short(serial: str) -> str:
     if serial == history.UNKNOWN_SERIAL:
-        return "Unknown device"
+        return t("unknown_device")
     return serial[-6:]
 
 
@@ -93,28 +94,28 @@ def _device_section(dev: dict, days: int) -> str:
         <h2>{model}</h2><span class="serial">#{_short(serial)}</span>
       </div>
       <div class="stats">
-        {_stat("today", history.today_count(serial, "sticks"), "today (sticks)")}
-        {_stat("avg", history.daily_average(serial, "sticks", days), "daily avg")}
-        {_stat("stick", dev.get("sticks"), "lifetime sticks")}
-        {_stat("puff", dev.get("puffs"), "lifetime puffs")}
-        {_stat("battery", ppS, "puffs / stick")}
+        {_stat("today", history.today_count(serial, "sticks"), t("today_sticks_chart"))}
+        {_stat("avg", history.daily_average(serial, "sticks", days), t("daily_avg"))}
+        {_stat("stick", dev.get("sticks"), t("lifetime_sticks"))}
+        {_stat("puff", dev.get("puffs"), t("lifetime_puffs"))}
+        {_stat("battery", ppS, t("puffs_per_stick"))}
       </div>
-      <div class="chart"><h3>STICKS PER DAY</h3>{_bars_svg(sticks_series, "var(--accent)")}</div>
-      <div class="chart"><h3>PUFFS PER DAY</h3>{_bars_svg(puffs_series, "var(--accent)")}</div>
+      <div class="chart"><h3>{t("sticks_per_day")}</h3>{_bars_svg(sticks_series, "var(--accent)")}</div>
+      <div class="chart"><h3>{t("puffs_per_day")}</h3>{_bars_svg(puffs_series, "var(--accent)")}</div>
     </section>"""
 
 
 def build(days: int = 14) -> "history.Path":
     devs = history.devices()
     if not devs:
-        sections = '<p class="empty">Plug in a device to start tracking.</p>'
+        sections = f'<p class="empty">{t("plug_tracking")}</p>'
     else:
         sections = "".join(_device_section(d, days) for d in devs)
 
     html = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/>
+<html lang="{html_lang()}"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>IQOS daily use</title>
+<title>{t("daily_use")}</title>
 <style>
   :root {{
     --bg:#f5f5f7; --card:#fff; --ink:#15151a; --sub:#73737c;
@@ -167,11 +168,10 @@ def build(days: int = 14) -> "history.Path":
   footer {{ color:var(--sub); font-size:11px; margin-top:12px; text-align:center; }}
 </style></head>
 <body><div class="wrap">
-  <div class="title"><svg viewBox="0 0 24 24">{ICONS['stick']}</svg><h1>IQOS daily use</h1></div>
-  <p class="lead">Per-device, derived from lifetime counters logged on each plug-in.
-     Faint marks are days without enough data yet — the chart fills in as you use it.</p>
+  <div class="title"><svg viewBox="0 0 24 24">{ICONS['stick']}</svg><h1>{t("daily_use")}</h1></div>
+  <p class="lead">{t("chart_lead")}</p>
   {sections}
-  <footer>IQOS Bar · all data stays on this Mac</footer>
+  <footer>{t("chart_footer")}</footer>
 </div></body></html>
 """
     history.HISTORY_DIR.mkdir(parents=True, exist_ok=True)

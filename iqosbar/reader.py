@@ -14,6 +14,8 @@ from dataclasses import dataclass
 
 import hid
 
+from .i18n import t
+
 VID = 0x2759
 PID = 0x0003
 REPORT_ID = 0x3F
@@ -171,10 +173,10 @@ if __name__ == "__main__":
     if not reader.open():
         raise SystemExit("IQOS device not found over USB.")
     s = reader.read()
-    print(f"Model:    {s.model_code}")
-    print(f"Serial:   {s.serial}")
-    print(f"Battery:  {s.battery_percent}%  ({s.voltage_mv} mV)")
-    print(f"Temp:     {s.temperature}")
-    print(f"Sticks:   {s.total_sticks} (lifetime)")
-    print(f"Puffs:    {s.total_puffs} (lifetime)")
-    print(f"Usage:    {s.usage_seconds} s (lifetime)")
+    print(f"{t('model')}:    {s.model_code}")
+    print(f"{t('serial')}:   {s.serial}")
+    print(f"{t('battery')}:  {s.battery_percent}%  ({s.voltage_mv} mV)")
+    print(f"{t('temperature')}:     {s.temperature}")
+    print(f"Sticks:   {s.total_sticks} ({t('lifetime')})")
+    print(f"Puffs:    {s.total_puffs} ({t('lifetime')})")
+    print(f"{t('usage')}:    {s.usage_seconds} s ({t('lifetime')})")

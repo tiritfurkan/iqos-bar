@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from . import history
+from .i18n import t
 from .reader import IqosReader
 
 MINI_DAYS = 7
@@ -38,7 +39,7 @@ def _display_name(product: str | None, model: str | None) -> str:
 
 
 def _short(serial: str) -> str:
-    return serial[-6:] if serial != history.UNKNOWN_SERIAL else "unknown"
+    return serial[-6:] if serial != history.UNKNOWN_SERIAL else t("unknown_device")
 
 
 @dataclass
@@ -85,20 +86,22 @@ class Poller:
         badge = f"{snap.battery_percent}%" if snap.battery_percent is not None else None
 
         if today is not None:
-            today_line = f"Today: {today} sticks"
+            today_line = t("today_sticks", count=today)
         else:
-            today_line = "Today: collecting data…"
+            today_line = t("today_collecting")
 
         if snap.battery_percent is not None:
-            battery_line = f"Battery: {snap.battery_percent}%"
+            battery_line = t("battery_value", value=snap.battery_percent)
         elif snap.voltage_mv is not None:
-            battery_line = f"Battery: {snap.voltage_mv} mV"
+            battery_line = t("battery_mv", value=snap.voltage_mv)
         else:
-            battery_line = "Battery: —"
+            battery_line = f"{t('battery')}：—"
 
         if snap.total_sticks is not None:
-            total_line = (
-                f"Lifetime: {snap.total_sticks} sticks, {snap.total_puffs} puffs"
+            total_line = t(
+                "lifetime_sticks_puffs",
+                sticks=snap.total_sticks,
+                puffs=snap.total_puffs,
             )
         else:
             total_line = ""
@@ -106,7 +109,7 @@ class Poller:
         return UiState(
             connected=True, badge=badge, battery_percent=snap.battery_percent,
             today_line=today_line,
-            spark_line=f"Last {MINI_DAYS}d: {sparkline(series)}",
+            spark_line=f"{t('last_days', days=MINI_DAYS)}: {sparkline(series)}",
             battery_line=battery_line, total_line=total_line,
             device_line=f"{name} · #{_short(serial)}",
             today=today, series=series, device_name=name,
@@ -118,7 +121,7 @@ class Poller:
         """Not connected: still show today's numbers for the last device seen."""
         state = UiState(
             connected=False, badge=None, battery_percent=None,
-            today_line="Device not connected", spark_line="",
+            today_line=t("device_not_connected"), spark_line="",
             battery_line="", total_line="", device_line="",
         )
         devices = history.devices()
